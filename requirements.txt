@@ -1,0 +1,34 @@
+# SmartAttend AI — backend runtime dependencies (tested with Python 3.12)
+fastapi==0.168.1
+uvicorn[standard]==0.57.0
+sqlalchemy==2.1.10
+pydantic==2.14.4
+pydantic-settings==2.16.4
+email-validator==2.4.0
+python-multipart==0.0.34
+
+# auth
+passlib==1.9.6
+bcrypt==4.0.1
+python-jose[cryptography]==3.5.0
+
+# AI / ML
+opencv-python-headless==4.11.0.86
+scikit-learn==1.10.0
+numpy==2.5.5
+pandas==3.1.2
+joblib==1.6.0
+# Optional, enables real FaceNet embeddings instead of the offline descriptor:
+#   keras-facenet        (recommended, downloads FaceNet weights on first use)
+#   deepface             (alternative FaceNet512 implementation)
+
+# reports
+openpyxl==3.1.5
+reportlab==5.1.3
+
+# database driver for PostgreSQL (SQLite needs nothing extra)
+psycopg2-binary==2.9.13
+
+# tests
+pytest
+httpx

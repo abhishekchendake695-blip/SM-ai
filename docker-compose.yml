@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: smartattend
+      POSTGRES_PASSWORD: smartattend
+      POSTGRES_DB: smartattend
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smartattend"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: production
+      SECRET_KEY: ${SECRET_KEY:-}
+      DATABASE_URL: postgresql+psycopg2://smartattend:smartattend@db:5432/smartattend
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@yourinstitute.edu}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in the root .env file}
+      ADMIN_NAME: ${ADMIN_NAME:-System Administrator}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8000}
+      EMBEDDING_BACKEND: ${EMBEDDING_BACKEND:-auto}
+      RECOGNITION_THRESHOLD: ${RECOGNITION_THRESHOLD:-0.72}
+      LIVENESS_ENABLED: ${LIVENESS_ENABLED:-true}
+    ports:
+      - "8000:8000"
+    volumes:
+      - storage:/app/storage
+
+volumes:
+  pgdata:
+  storage:
