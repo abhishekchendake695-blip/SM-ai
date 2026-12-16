@@ -1,9 +1,12 @@
+# Works with a FLAT repo (all files in the repo root, no frontend/ or backend/ folders).
+
 # ---------- stage 1: build the React frontend ----------
 FROM node:20-alpine AS web
 WORKDIR /web
-COPY frontend/package.json frontend/package-lock.json* ./
-RUN npm ci || npm install
-COPY frontend/ ./
+COPY package.json ./
+RUN npm install
+COPY index.html vite.config.js tailwind.config.js ./
+COPY App.jsx main.jsx api.js ui.jsx components.jsx pages-home.jsx pages-attendance.jsx pages-insights.jsx index.css ./src/
 RUN npm run build
 
 # ---------- stage 2: python runtime ----------
@@ -13,22 +16,19 @@ ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     ENVIRONMENT=production
 
-# OpenCV needs a couple of system libraries even in headless mode
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libglib2.0-0 libgl1 libgomp1 curl \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY backend/requirements.txt ./
+COPY requirements.txt ./
 RUN pip install -r requirements.txt
 
-COPY backend/ ./
+COPY __init__.py main.py api.py core.py db.py ml.py models.py schemas.py seed.py services.py vision.py ./app/
 COPY --from=web /web/dist /frontend/dist
 
 RUN mkdir -p /app/storage/models /app/storage/faces
-VOLUME ["/app/storage"]
 
-# Render injects $PORT (default 10000); locally we fall back to 8000.
 ENV PORT=8000
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
